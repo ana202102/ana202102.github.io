@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>化學離子合成實驗室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls (3D 結構圖檢視器) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad-1: #f0f9ff;
+      --bg-grad-2: #e0f2fe;
+      --bg-grad-3: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --surface-header: rgba(255, 255, 255, 0.86);
+      --surface-panel: rgba(255, 255, 255, 0.92);
+      --surface-subtle: #f1f5f9;
+      --surface-modal: #ffffff;
+      --border-default: #e2e8f0;
+      --beaker-bg-1: rgba(255, 255, 255, 0.92);
+      --beaker-bg-2: rgba(241, 245, 249, 0.88);
+      --beaker-border: #94a3b8;
+      --viewport-bg-1: #e2e8f0;
+      --viewport-bg-2: #f1f5f9;
+      --viewport-bg-3: #cbd5e1;
+      --label-bg: rgba(15, 23, 42, 0.78);
+      --label-color: #f8fafc;
+    }
+
+    html[data-theme="dark"] {
+      --bg-grad-1: #0b1120;
+      --bg-grad-2: #0f172a;
+      --bg-grad-3: #111827;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --surface-header: rgba(15, 23, 42, 0.88);
+      --surface-panel: rgba(30, 41, 59, 0.88);
+      --surface-subtle: #1e293b;
+      --surface-modal: #0f172a;
+      --border-default: #334155;
+      --beaker-bg-1: rgba(15, 23, 42, 0.9);
+      --beaker-bg-2: rgba(30, 41, 59, 0.82);
+      --beaker-border: #475569;
+      --viewport-bg-1: #0f172a;
+      --viewport-bg-2: #1e293b;
+      --viewport-bg-3: #020617;
+      --label-bg: rgba(15, 23, 42, 0.88);
+      --label-color: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 45%, var(--bg-grad-3) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text-main);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    /* 深色模式主題覆寫 */
+    html[data-theme="dark"] header {
+      background-color: var(--surface-header) !important;
+      border-color: var(--border-default) !important;
+    }
+    html[data-theme="dark"] main section,
+    html[data-theme="dark"] main section > div,
+    html[data-theme="dark"] #dexModal > div,
+    html[data-theme="dark"] #viewer3DModal > div {
+      background-color: var(--surface-panel) !important;
+      border-color: var(--border-default) !important;
+      color: var(--text-main) !important;
+    }
+    html[data-theme="dark"] .bg-white,
+    html[data-theme="dark"] .bg-white\/90,
+    html[data-theme="dark"] .bg-white\/95,
+    html[data-theme="dark"] .bg-white\/85,
+    html[data-theme="dark"] .bg-slate-50,
+    html[data-theme="dark"] .bg-slate-100 {
+      background-color: var(--surface-subtle) !important;
+      border-color: var(--border-default) !important;
+    }
+    html[data-theme="dark"] .bg-slate-200,
+    html[data-theme="dark"] .bg-slate-200\/80 {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+    }
+    html[data-theme="dark"] .text-slate-800,
+    html[data-theme="dark"] .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] .text-slate-600,
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html[data-theme="dark"] .border-slate-200,
+    html[data-theme="dark"] .border-slate-200\/80,
+    html[data-theme="dark"] .border-slate-300,
+    html[data-theme="dark"] .border-orange-100,
+    html[data-theme="dark"] .border-sky-100 {
+      border-color: #334155 !important;
+    }
+    /* 深色模式離子卡片高對比質感 */
+    html[data-theme="dark"] .ion-card.bg-amber-50,
+    html[data-theme="dark"] .ion-card.bg-orange-50,
+    html[data-theme="dark"] .ion-card.bg-rose-50,
+    html[data-theme="dark"] .ion-card.bg-cyan-50,
+    html[data-theme="dark"] .ion-card.bg-sky-50,
+    html[data-theme="dark"] #beakerIons button {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .ion-card.bg-amber-50 { border-color: rgba(245, 158, 11, 0.55) !important; }
+    html[data-theme="dark"] .ion-card.bg-orange-50 { border-color: rgba(249, 115, 22, 0.55) !important; }
+    html[data-theme="dark"] .ion-card.bg-rose-50 { border-color: rgba(244, 63, 94, 0.55) !important; }
+    html[data-theme="dark"] .ion-card.bg-cyan-50 { border-color: rgba(6, 182, 212, 0.55) !important; }
+    html[data-theme="dark"] .ion-card.bg-sky-50 { border-color: rgba(14, 165, 233, 0.55) !important; }
+    html[data-theme="dark"] .bg-orange-50 { background-color: rgba(124, 45, 18, 0.35) !important; border-color: rgba(249, 115, 22, 0.45) !important; }
+    html[data-theme="dark"] .bg-sky-50 { background-color: rgba(12, 74, 110, 0.35) !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+    html[data-theme="dark"] .bg-emerald-50,
+    html[data-theme="dark"] .bg-emerald-50\/70 { background-color: rgba(6, 78, 59, 0.35) !important; border-color: rgba(16, 185, 129, 0.45) !important; }
+    html[data-theme="dark"] .text-emerald-700 { color: #34d399 !important; }
+    html[data-theme="dark"] .text-orange-700,
+    html[data-theme="dark"] .text-orange-600 { color: #fb923c !important; }
+    html[data-theme="dark"] .text-sky-700,
+    html[data-theme="dark"] .text-sky-600 { color: #38bdf8 !important; }
+    html[data-theme="dark"] .bg-amber-50 { background-color: rgba(120, 53, 15, 0.35) !important; border-color: rgba(245, 158, 11, 0.45) !important; color: #fde68a !important; }
+    html[data-theme="dark"] .bg-rose-50 { background-color: rgba(136, 19, 55, 0.35) !important; border-color: rgba(244, 63, 94, 0.45) !important; color: #fecdd3 !important; }
+    html[data-theme="dark"] #resultCard {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.45) 0%, rgba(17, 94, 89, 0.45) 100%) !important;
+      border-color: #10b981 !important;
+    }
+    html[data-theme="dark"] #resultEquation {
+      background-color: rgba(15, 23, 42, 0.75) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .beaker-zone.drag-over {
+      background: linear-gradient(180deg, rgba(12, 74, 110, 0.45) 0%, rgba(7, 89, 133, 0.35) 100%) !important;
+      border-color: #38bdf8 !important;
+    }
+    html[data-theme="dark"] .beaker-zone.balanced {
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.48) 0%, rgba(6, 95, 70, 0.35) 100%) !important;
+      border-color: #10b981 !important;
+    }
+    html[data-theme="dark"] .beaker-zone.warning {
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.48) 0%, rgba(146, 64, 14, 0.32) 100%) !important;
+      border-color: #f59e0b !important;
+    }
+    /* 3D 檢視器背景隨主題切換 */
+    .viewport-3d {
+      background: linear-gradient(180deg, var(--viewport-bg-1) 0%, var(--viewport-bg-2) 55%, var(--viewport-bg-3) 100%);
+      transition: background 0.25s ease;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #f8fafc 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #0f172a;
+    }
+
+    /* 離子卡片基礎樣式 */
+    .ion-card {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .ion-card:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.18);
+    }
+    .ion-card:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+    }
+
+    /* 拖曳中的浮動替身 */
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
+      box-shadow: 0 18px 32px -8px rgba(15, 23, 42, 0.3);
+    }
+
+    /* 反應槽燒杯效果 */
+    .beaker-zone {
+      position: relative;
+      background: linear-gradient(180deg, var(--beaker-bg-1) 0%, var(--beaker-bg-2) 100%);
+      border: 3px dashed var(--beaker-border);
+      transition: all 0.25s ease;
+    }
+    .beaker-zone.drag-over {
+      border-color: #0284c7;
+      background: linear-gradient(180deg, rgba(224,242,254,0.9) 0%, rgba(186,230,253,0.75) 100%);
+      transform: scale(1.015);
+      box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.18);
+    }
+    .beaker-zone.balanced {
+      border-style: solid;
+      border-color: #10b981;
+      background: linear-gradient(180deg, rgba(236,253,245,0.95) 0%, rgba(209,250,229,0.82) 100%);
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.18), 0 16px 32px -12px rgba(16, 185, 129, 0.35);
+    }
+    .beaker-zone.warning {
+      border-style: solid;
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, rgba(255,251,235,0.95) 0%, rgba(254,243,199,0.82) 100%);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+    }
+
+    /* 成功彈出動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      65% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 氣泡裝飾動畫 */
+    @keyframes bubbleUp {
+      0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+      30% { opacity: 0.7; }
+      100% { transform: translateY(-70px) scale(1.15); opacity: 0; }
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.35);
+      pointer-events: none;
+      animation: bubbleUp 1.4s ease-out forwards;
+    }
+
+    /* 化學式下標與上標排版 */
+    .chem-formula sub, .ion-symbol sub {
+      font-size: 0.72em;
+      vertical-align: -0.22em;
+      line-height: 0;
+    }
+    .chem-formula sup, .ion-symbol sup {
+      font-size: 0.68em;
+      vertical-align: 0.42em;
+      line-height: 0;
+    }
+
+    /* 自訂捲軸 */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 3D 檢視器標籤疊加層 */
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(2px);
+      will-change: transform, left, top;
+    }
+    .label-3d sub, .label-3d sup {
+      font-size: 0.72em;
+      line-height: 0;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題與 Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-white flex items-center justify-center shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-800 leading-tight">化學離子合成實驗室</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">拖曳或點擊離子，平衡電荷合成化合物</p>
+        </div>
+      </div>
+
+      <!-- 模式切換與工具按鈕 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnModeFree" onclick="switchMode('free')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-sky-700 shadow-sm">
+            自由實驗
+          </button>
+          <button id="btnModeQuiz" onclick="switchMode('quiz')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-800">
+            任務挑戰
+          </button>
+        </div>
+
+        <button onclick="openDexModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold transition-colors shadow-sm">
+          <span>📘 圖鑑</span>
+          <span id="dexCountBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px]">0/120</span>
+        </button>
+
+        <button id="btnSound" onclick="toggleSound()" title="切換音效" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center transition-colors">
+          <span id="soundIcon">🔊</span>
+        </button>
+
+        <button id="btnTheme" onclick="toggleTheme()" title="切換深色／淺色模式" aria-label="切換深色或淺色模式" class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold transition-colors">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">深色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- 任務挑戰橫幅 (僅任務模式顯示) -->
+    <section id="quizBanner" class="hidden mb-4 animate-pop-in">
+      <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0">
+            🎯
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-wider text-sky-100 font-bold">目前合成任務</div>
+            <div class="text-xl sm:text-2xl font-black mt-0.5">
+              請合成：<span id="quizTargetName" class="text-amber-300 underline decoration-amber-300/60 underline-offset-4">氯化鈉</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-center min-w-[72px]">
+            <div class="text-[11px] text-sky-100 font-medium">分數</div>
+            <div id="quizScore" class="text-xl font-black">0</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2 text-center min-w-[72px]">
+            <div class="text-[11px] text-sky-100 font-medium">連勝</div>
+            <div id="quizStreak" class="text-xl font-black text-amber-300">0</div>
+          </div>
+          <button onclick="skipQuizQuestion()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-bold transition-colors border border-white/25">
+            跳過此題
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三欄響應式實驗台 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 左欄：陽離子區 (Cations) -->
+      <section class="lg:col-span-4 bg-white/90 backdrop-blur-sm rounded-2xl border border-orange-200/80 shadow-sm p-3 sm:p-4 order-1">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-orange-100">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-orange-400 to-rose-500"></span>
+            <h2 class="text-base sm:text-lg font-black text-slate-800">陽離子區 <span class="text-xs font-semibold text-orange-600">(帶正電)</span></h2>
+          </div>
+          <span class="text-[11px] text-slate-500 font-medium">拖曳或點擊加入</span>
+        </div>
+
+        <div id="cationContainer" class="space-y-3">
+          <!-- 由 JS 動態生成 +1, +2, +3 陽離子 -->
+        </div>
+      </section>
+
+      <!-- 中欄：合成反應槽 (Beaker / Reaction Zone) -->
+      <section class="lg:col-span-4 flex flex-col gap-3 order-2 lg:sticky lg:top-20">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-md p-3 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-1.5">
+              <span>🧪</span> 合成反應槽
+            </h2>
+            <button onclick="clearBeaker()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold border border-slate-200 transition-colors">
+              清空
+            </button>
+          </div>
+
+          <!-- 電荷平衡儀表板 -->
+          <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+            <div class="bg-orange-50 border border-orange-200/80 rounded-xl p-2">
+              <div class="text-[11px] font-bold text-orange-700">總正電荷</div>
+              <div id="totalPosDisplay" class="text-lg sm:text-xl font-black text-orange-600">+0</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200/80 rounded-xl p-2">
+              <div class="text-[11px] font-bold text-sky-700">總負電荷</div>
+              <div id="totalNegDisplay" class="text-lg sm:text-xl font-black text-sky-600">-0</div>
+            </div>
+            <div id="netChargeBox" class="bg-slate-50 border border-slate-200 rounded-xl p-2 transition-colors">
+              <div class="text-[11px] font-bold text-slate-600">淨電荷</div>
+              <div id="netChargeDisplay" class="text-lg sm:text-xl font-black text-slate-700">0</div>
+            </div>
+          </div>
+
+          <!-- 視覺化電荷平衡條 -->
+          <div class="mb-3">
+            <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/80">
+              <div id="posBar" class="h-full bg-gradient-to-r from-orange-400 to-rose-500 transition-all duration-300" style="width: 0%;"></div>
+              <div id="negBar" class="h-full bg-gradient-to-r from-cyan-400 to-sky-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div id="statusHint" class="mt-1.5 text-center text-xs font-bold text-slate-500">
+              請放入一種陽離子與一種陰離子
+            </div>
+          </div>
+
+          <!-- 燒杯放置區 -->
+          <div id="beakerZone" class="beaker-zone rounded-2xl min-h-[190px] sm:min-h-[220px] p-3 flex flex-col justify-center items-center overflow-hidden">
+            <div id="beakerEmptyHint" class="text-center text-slate-400 pointer-events-none select-none">
+              <div class="text-4xl mb-1.5 opacity-60">⚗️</div>
+              <p class="text-sm font-bold">將離子拖曳到此處</p>
+              <p class="text-xs mt-0.5">點擊槽內離子可移除單一個</p>
+            </div>
+            <div id="beakerIons" class="w-full flex flex-wrap justify-center items-center gap-2 z-10"></div>
+          </div>
+
+          <!-- 一鍵約分提示 (非最簡整數比時出現) -->
+          <div id="reduceRatioBanner" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex flex-col sm:flex-row items-center justify-between gap-2 animate-pop-in">
+            <div class="text-xs sm:text-sm font-bold text-center sm:text-left">
+              電荷平衡了，但化學式要寫成最簡整數比喔！
+            </div>
+            <button onclick="reduceBeakerRatio()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition-colors">
+              一鍵約分
+            </button>
+          </div>
+
+          <!-- 超過一種陽/陰離子提示 -->
+          <div id="multiIonWarning" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold text-center animate-pop-in">
+            目前僅支援二元化合物（一種陽離子 ＋ 一種陰離子）合成喔！
+          </div>
+
+          <!-- 合成成功結果卡片 -->
+          <div id="resultCard" class="hidden mt-3 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-400 shadow-sm text-center animate-pop-in">
+            <div id="resultBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold mb-1.5">
+              ✨ 合成成功！
+            </div>
+            <div id="resultClickableArea" onclick="openCurrentResult3D()" title="點擊檢視 3D 結構圖" class="cursor-pointer group rounded-xl py-1 px-2 hover:bg-white/60 transition-colors">
+              <div id="resultFormula" class="chem-formula text-3xl sm:text-4xl font-black text-slate-800 tracking-wide my-1 group-hover:text-sky-700 transition-colors">
+                NaCl
+              </div>
+              <div id="resultName" class="text-xl sm:text-2xl font-black text-emerald-700 mb-1 group-hover:text-sky-700 transition-colors">
+                氯化鈉
+              </div>
+              <div class="text-[11px] font-bold text-sky-600 opacity-80 group-hover:opacity-100">
+                👆 點擊卡片或下方按鈕檢視 3D 結構
+              </div>
+            </div>
+            <div id="resultEquation" class="chem-formula text-xs sm:text-sm font-bold text-slate-600 bg-white/80 border border-emerald-200 rounded-xl px-3 py-1.5 inline-block mt-2">
+              1×(+1) + 1×(-1) = 0
+            </div>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <button onclick="openCurrentResult3D()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95">
+                <span>🧊</span> 檢視 3D 結構圖
+              </button>
+              <button onclick="clearBeaker()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                再合成一個
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 右欄：陰離子區 (Anions) -->
+      <section class="lg:col-span-4 bg-white/90 backdrop-blur-sm rounded-2xl border border-sky-200/80 shadow-sm p-3 sm:p-4 order-3">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-sky-100">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600"></span>
+            <h2 class="text-base sm:text-lg font-black text-slate-800">陰離子區 <span class="text-xs font-semibold text-sky-600">(帶負電)</span></h2>
+          </div>
+          <span class="text-[11px] text-slate-500 font-medium">拖曳或點擊加入</span>
+        </div>
+
+        <div id="anionContainer" class="space-y-3">
+          <!-- 由 JS 動態生成 -1, -2 陰離子 -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 化合物圖鑑 Modal -->
+  <div id="dexModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden animate-pop-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+            <span>📘</span> 化合物合成圖鑑
+          </h3>
+          <p id="dexProgressText" class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">已解鎖 0 / 120 種化合物</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDex()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 transition-colors">
+            重置圖鑑
+          </button>
+          <button onclick="closeDexModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center transition-colors">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="px-5 pt-3 bg-white">
+        <div class="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div id="dexProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 圖鑑清單 -->
+      <div id="dexGrid" class="p-4 sm:p-5 overflow-y-auto thin-scroll grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+        <!-- 由 JS 動態生成 120 種化合物 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D 結構圖檢視器 Modal -->
+  <div id="viewer3DModal" class="hidden fixed inset-0 z-[60] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-pop-in border border-slate-200">
+      <!-- Header -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+            🧊
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <h3 id="viewer3DName" class="text-lg sm:text-xl font-black text-slate-800 truncate">氯化鈉</h3>
+              <span id="viewer3DFormula" class="chem-formula text-base sm:text-lg font-black text-sky-700">NaCl</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap mt-0.5 text-[11px] sm:text-xs font-bold">
+              <span id="viewer3DRatio" class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">離子比 1 : 1</span>
+              <span id="viewer3DStructureType" class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">離子鍵結單元模型</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 視圖模式切換 -->
+          <div class="inline-flex bg-slate-200/80 p-1 rounded-xl border border-slate-300/70">
+            <button id="btnViewUnit" onclick="setViewer3DMode('unit')" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white text-sky-700 shadow-sm">
+              離子單元模型
+            </button>
+            <button id="btnViewLattice" onclick="setViewer3DMode('lattice')" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+              晶體結構示意
+            </button>
+          </div>
+          <button onclick="close3DViewer()" title="關閉" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-600 text-slate-700 font-bold flex items-center justify-center transition-colors">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Viewport -->
+      <div class="viewport-3d relative flex-1 min-h-[300px] sm:min-h-[420px] w-full overflow-hidden select-none">
+        <div id="threeContainer" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+        <div id="labels3DOverlay" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden"></div>
+
+        <!-- 操作提示角標 -->
+        <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/60 text-slate-200 text-[11px] font-medium backdrop-blur-sm border border-white/10 pointer-events-none">
+          拖曳旋轉 · 滾輪／雙指縮放
+        </div>
+      </div>
+
+      <!-- Bottom Controls & Color Legend -->
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnAutoRotate" onclick="toggle3DAutoRotate()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm transition-colors">
+              <span>🔄</span> 自動旋轉：開
+            </button>
+            <button id="btnToggleLabels" onclick="toggle3DLabels()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm transition-colors">
+              <span>🏷️</span> 標籤顯示：開
+            </button>
+            <button onclick="reset3DCamera()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold shadow-sm transition-colors">
+              <span>🎥</span> 重置視角
+            </button>
+          </div>
+          <div id="viewer3DHint" class="text-[11px] text-slate-500 font-medium">
+            示意模型僅供空間結構與電荷比例學習
+          </div>
+        </div>
+
+        <!-- 顏色圖例 -->
+        <div id="viewer3DLegend" class="flex items-center gap-3 flex-wrap pt-2 border-t border-slate-200/80 text-xs font-bold text-slate-700">
+          <!-- 由 JS 動態產生 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 離子資料庫 (對應圖片所有離子 + 氫離子 H⁺)
+    // =========================================================
+    const CATIONS = [
+      // +1 價
+      { id: 'H+',   symbolHtml: 'H<sup>+</sup>',          baseHtml: 'H',         name: '氫離子',   shortName: '氫',   charge: 1, polyatomic: false },
+      { id: 'Li+',  symbolHtml: 'Li<sup>+</sup>',         baseHtml: 'Li',        name: '鋰離子',   shortName: '鋰',   charge: 1, polyatomic: false },
+      { id: 'Na+',  symbolHtml: 'Na<sup>+</sup>',         baseHtml: 'Na',        name: '鈉離子',   shortName: '鈉',   charge: 1, polyatomic: false },
+      { id: 'K+',   symbolHtml: 'K<sup>+</sup>',          baseHtml: 'K',         name: '鉀離子',   shortName: '鉀',   charge: 1, polyatomic: false },
+      { id: 'NH4+', symbolHtml: 'NH<sub>4</sub><sup>+</sup>', baseHtml: 'NH<sub>4</sub>', name: '銨根離子', shortName: '銨',   charge: 1, polyatomic: true  },
+      // +2 價
+      { id: 'Be2+', symbolHtml: 'Be<sup>2+</sup>',        baseHtml: 'Be',        name: '鈹離子',   shortName: '鈹',   charge: 2, polyatomic: false },
+      { id: 'Mg2+', symbolHtml: 'Mg<sup>2+</sup>',        baseHtml: 'Mg',        name: '鎂離子',   shortName: '鎂',   charge: 2, polyatomic: false },
+      { id: 'Ca2+', symbolHtml: 'Ca<sup>2+</sup>',        baseHtml: 'Ca',        name: '鈣離子',   shortName: '鈣',   charge: 2, polyatomic: false },
+      { id: 'Sr2+', symbolHtml: 'Sr<sup>2+</sup>',        baseHtml: 'Sr',        name: '鍶離子',   shortName: '鍶',   charge: 2, polyatomic: false },
+      { id: 'Cu2+', symbolHtml: 'Cu<sup>2+</sup>',        baseHtml: 'Cu',        name: '銅離子',   shortName: '銅',   charge: 2, polyatomic: false },
+      // +3 價
+      { id: 'Fe3+', symbolHtml: 'Fe<sup>3+</sup>',        baseHtml: 'Fe',        name: '鐵離子',   shortName: '鐵',   charge: 3, polyatomic: false },
+      { id: 'Al3+', symbolHtml: 'Al<sup>3+</sup>',        baseHtml: 'Al',        name: '鋁離子',   shortName: '鋁',   charge: 3, polyatomic: false },
+    ];
+
+    const ANIONS = [
+      // -1 價
+      { id: 'F-',    symbolHtml: 'F<sup>-</sup>',            baseHtml: 'F',           name: '氟離子',     shortName: '氟',     charge: -1, polyatomic: false, prefixType: 'ide' },
+      { id: 'Cl-',   symbolHtml: 'Cl<sup>-</sup>',           baseHtml: 'Cl',          name: '氯離子',     shortName: '氯',     charge: -1, polyatomic: false, prefixType: 'ide' },
+      { id: 'Br-',   symbolHtml: 'Br<sup>-</sup>',           baseHtml: 'Br',          name: '溴離子',     shortName: '溴',     charge: -1, polyatomic: false, prefixType: 'ide' },
+      { id: 'I-',    symbolHtml: 'I<sup>-</sup>',            baseHtml: 'I',           name: '碘離子',     shortName: '碘',     charge: -1, polyatomic: false, prefixType: 'ide' },
+      { id: 'NO3-',  symbolHtml: 'NO<sub>3</sub><sup>-</sup>',  baseHtml: 'NO<sub>3</sub>',  name: '硝酸根離子', shortName: '硝酸',   charge: -1, polyatomic: true,  prefixType: 'ox'  },
+      { id: 'OH-',   symbolHtml: 'OH<sup>-</sup>',           baseHtml: 'OH',          name: '氫氧根離子', shortName: '氫氧',   charge: -1, polyatomic: true,  prefixType: 'ide' },
+      { id: 'HCO3-', symbolHtml: 'HCO<sub>3</sub><sup>-</sup>', baseHtml: 'HCO<sub>3</sub>', name: '碳酸氫根離子', shortName: '碳酸氫', charge: -1, polyatomic: true,  prefixType: 'ox'  },
+      // -2 價
+      { id: 'SO42-', symbolHtml: 'SO<sub>4</sub><sup>2-</sup>', baseHtml: 'SO<sub>4</sub>', name: '硫酸根離子', shortName: '硫酸',   charge: -2, polyatomic: true,  prefixType: 'ox'  },
+      { id: 'CO32-', symbolHtml: 'CO<sub>3</sub><sup>2-</sup>', baseHtml: 'CO<sub>3</sub>', name: '碳酸根離子', shortName: '碳酸',   charge: -2, polyatomic: true,  prefixType: 'ox'  },
+      { id: 'O2-',   symbolHtml: 'O<sup>2-</sup>',           baseHtml: 'O',           name: '氧離子',     shortName: '氧',     charge: -2, polyatomic: false, prefixType: 'ide' },
+    ];
+
+    const ALL_IONS_MAP = {};
+    [...CATIONS, ...ANIONS].forEach(ion => { ALL_IONS_MAP[ion.id] = ion; });
+
+    // 數學工具：最大公因數
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    // 取得化合物化學式 HTML 與中文名稱
+    function buildCompoundInfo(cation, anion) {
+      const p = cation.charge;
+      const n = Math.abs(anion.charge);
+      const g = gcd(p, n);
+      const catCount = n / g;
+      const aniCount = p / g;
+
+      // 特殊化合物：H+ 的常見酸類、水、碳酸之標準化學式與中文名稱
+      if (cation.id === 'H+') {
+        const specialH = {
+          'F-':    { formulaHtml: 'HF',                       nameZh: '氟化氫 / 氫氟酸' },
+          'Cl-':   { formulaHtml: 'HCl',                      nameZh: '氯化氫 / 鹽酸'   },
+          'Br-':   { formulaHtml: 'HBr',                      nameZh: '溴化氫 / 氫溴酸' },
+          'I-':    { formulaHtml: 'HI',                       nameZh: '碘化氫 / 氫碘酸' },
+          'NO3-':  { formulaHtml: 'HNO<sub>3</sub>',          nameZh: '硝酸'            },
+          'OH-':   { formulaHtml: 'H<sub>2</sub>O',           nameZh: '水'              },
+          'HCO3-': { formulaHtml: 'H<sub>2</sub>CO<sub>3</sub>', nameZh: '碳酸'         },
+          'SO42-': { formulaHtml: 'H<sub>2</sub>SO<sub>4</sub>', nameZh: '硫酸'         },
+          'CO32-': { formulaHtml: 'H<sub>2</sub>CO<sub>3</sub>', nameZh: '碳酸'         },
+          'O2-':   { formulaHtml: 'H<sub>2</sub>O',           nameZh: '水'              },
+        };
+        if (specialH[anion.id]) {
+          return {
+            key: `${cation.id}__${anion.id}`,
+            cation,
+            anion,
+            catCount,
+            aniCount,
+            formulaHtml: specialH[anion.id].formulaHtml,
+            nameZh: specialH[anion.id].nameZh
+          };
+        }
+      }
+
+      const catPart = (cation.polyatomic && catCount >= 2)
+        ? `(${cation.baseHtml})<sub>${catCount}</sub>`
+        : `${cation.baseHtml}${catCount >= 2 ? `<sub>${catCount}</sub>` : ''}`;
+
+      const aniPart = (anion.polyatomic && aniCount >= 2)
+        ? `(${anion.baseHtml})<sub>${aniCount}</sub>`
+        : `${anion.baseHtml}${aniCount >= 2 ? `<sub>${aniCount}</sub>` : ''}`;
+
+      const formulaHtml = catPart + aniPart;
+
+      // 中文命名規則
+      // 單原子陰離子(F,Cl,Br,I,O)與 OH⁻ 使用「＋化＋」；其餘多原子含氧酸根直接接陽離子名稱
+      const nameZh = (anion.prefixType === 'ide')
+        ? `${anion.shortName}化${cation.shortName}`
+        : `${anion.shortName}${cation.shortName}`;
+
+      const key = `${cation.id}__${anion.id}`;
+      return {
+        key,
+        cation,
+        anion,
+        catCount,
+        aniCount,
+        formulaHtml,
+        nameZh
+      };
+    }
+
+    // 預先產生所有 12 * 10 = 120 種化合物
+    const ALL_COMPOUNDS = [];
+    const COMPOUND_MAP = {};
+    CATIONS.forEach(c => {
+      ANIONS.forEach(a => {
+        const info = buildCompoundInfo(c, a);
+        ALL_COMPOUNDS.push(info);
+        COMPOUND_MAP[info.key] = info;
+      });
+    });
+
+    // =========================================================
+    // 2. Web Audio API 音效模組
+    // =========================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playPlaceSound() {
+      playTone(520, 0.09, 'triangle', 0.12, 0);
+    }
+    function playRemoveSound() {
+      playTone(300, 0.08, 'sine', 0.1, 0);
+    }
+    function playWarningSound() {
+      playTone(260, 0.12, 'sawtooth', 0.06, 0);
+      playTone(220, 0.14, 'sawtooth', 0.06, 0.1);
+    }
+    function playSuccessSound() {
+      playTone(523.25, 0.18, 'triangle', 0.14, 0);      // C5
+      playTone(659.25, 0.18, 'triangle', 0.14, 0.08);   // E5
+      playTone(783.99, 0.22, 'triangle', 0.15, 0.16);   // G5
+      playTone(1046.5, 0.35, 'sine',     0.15, 0.24);   // C6
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playPlaceSound();
+    }
+
+    // =========================================================
+    // 2.5 主題切換模組 (淺色 / 深色模式 + localStorage 記憶)
+    // =========================================================
+    const THEME_STORAGE_KEY = 'ion_lab_theme_v1';
+    let currentTheme = 'light';
+
+    function getPreferredTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+      } catch (e) {}
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    }
+
+    function applyTheme(theme, persist = false) {
+      currentTheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+
+      const iconEl = document.getElementById('themeIcon');
+      const labelEl = document.getElementById('themeLabel');
+      const btnEl = document.getElementById('btnTheme');
+      if (iconEl) iconEl.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = currentTheme === 'dark' ? '淺色' : '深色';
+      if (btnEl) btnEl.title = currentTheme === 'dark' ? '切換為淺色模式' : '切換為深色模式';
+
+      if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) {}
+      }
+      syncThreeSceneTheme();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+    }
+
+    function syncThreeSceneTheme() {
+      if (!threeState.ambientLight || !threeState.dirLight2) return;
+      const isDark = currentTheme === 'dark';
+      threeState.ambientLight.intensity = isDark ? 0.65 : 0.85;
+      threeState.dirLight2.color.setHex(isDark ? 0x93c5fd : 0xffffff);
+      threeState.dirLight2.intensity = isDark ? 0.45 : 0.55;
+      if (threeState.compound && threeState.modelGroup) {
+        buildViewerModel();
+      }
+    }
+
+    // =========================================================
+    // 3. 遊戲狀態管理與 localStorage
+    // =========================================================
+    const DEX_STORAGE_KEY = 'ion_lab_unlocked_v1';
+    let beaker = []; // 反應槽內的離子清單 [{ uid, ...ion }]
+    let uidCounter = 1;
+    let currentMode = 'free'; // 'free' | 'quiz'
+    let unlockedSet = new Set();
+    let lastSuccessKey = null;
+    let quizTarget = null;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizTimeout = null;
+    let dragState = null;
+
+    function loadUnlocked() {
+      try {
+        const raw = localStorage.getItem(DEX_STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            unlockedSet = new Set(arr.filter(k => Boolean(COMPOUND_MAP[k])));
+          }
+        }
+      } catch (e) {
+        unlockedSet = new Set();
+      }
+    }
+
+    function saveUnlocked() {
+      try {
+        localStorage.setItem(DEX_STORAGE_KEY, JSON.stringify([...unlockedSet]));
+      } catch (e) {}
+      updateDexBadge();
+    }
+
+    // =========================================================
+    // 4. 離子盤樣式與渲染 (renderPalette)
+    // =========================================================
+    function getCardThemeClass(charge) {
+      if (charge === 1) return 'bg-amber-50 border-amber-300';
+      if (charge === 2) return 'bg-orange-50 border-orange-300';
+      if (charge >= 3)  return 'bg-rose-50 border-rose-300';
+      if (charge === -1) return 'bg-cyan-50 border-cyan-300';
+      return 'bg-sky-50 border-sky-300';
+    }
+
+    function getChargeBadgeClass(charge) {
+      if (charge === 1) return 'bg-amber-500 text-white';
+      if (charge === 2) return 'bg-orange-500 text-white';
+      if (charge >= 3)  return 'bg-rose-600 text-white';
+      if (charge === -1) return 'bg-cyan-600 text-white';
+      return 'bg-sky-600 text-white';
+    }
+
+    function renderIonGroup(title, ions, charge) {
+      const chargeText = charge > 0 ? `+${charge}` : `${charge}`;
+      const badgeCls = getChargeBadgeClass(charge);
+      const cardsHtml = ions.map(ion => `
+        <div
+          class="ion-card relative rounded-xl border-2 p-2.5 text-center shadow-sm ${getCardThemeClass(ion.charge)}"
+          data-ion-id="${ion.id}"
+          role="button"
+          tabindex="0"
+          title="拖曳或點擊加入 ${ion.name}"
+        >
+          <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black shadow-sm ${badgeCls}">${chargeText}</span>
+          <div class="ion-symbol text-lg sm:text-xl font-black text-slate-800 leading-tight">${ion.symbolHtml}</div>
+          <div class="text-[11px] font-bold text-slate-600 mt-0.5 truncate">${ion.name}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div>
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-black ${badgeCls}">${chargeText}</span>
+            <span class="text-xs font-bold text-slate-600">${title}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPalette() {
+      loadUnlocked();
+
+      const catContainer = document.getElementById('cationContainer');
+      const aniContainer = document.getElementById('anionContainer');
+
+      if (catContainer) {
+        catContainer.innerHTML = [
+          renderIonGroup('正一價陽離子', CATIONS.filter(i => i.charge === 1), 1),
+          renderIonGroup('正二價陽離子', CATIONS.filter(i => i.charge === 2), 2),
+          renderIonGroup('正三價陽離子', CATIONS.filter(i => i.charge === 3), 3),
+        ].join('');
+      }
+
+      if (aniContainer) {
+        aniContainer.innerHTML = [
+          renderIonGroup('負一價陰離子', ANIONS.filter(i => i.charge === -1), -1),
+          renderIonGroup('負二價陰離子', ANIONS.filter(i => i.charge === -2), -2),
+        ].join('');
+      }
+
+      document.querySelectorAll('.ion-card[data-ion-id]').forEach(card => {
+        card.addEventListener('pointerdown', onPointerDown);
+      });
+    }
+
+    // =========================================================
+    // 5. 拖曳與點擊互動 (Pointer Events)
+    // =========================================================
+    function onPointerDown(e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      const card = e.currentTarget;
+      const ionId = card.dataset.ionId;
+      const ion = ALL_IONS_MAP[ionId];
+      if (!ion) return;
+
+      e.preventDefault();
+
+      dragState = {
+        ion,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        ghost: null,
+        sourceCard: card,
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+    }
+
+    function onPointerMove(e) {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+
+      if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+        dragState.moved = true;
+        const ghost = dragState.sourceCard.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = `${dragState.sourceCard.offsetWidth}px`;
+        document.body.appendChild(ghost);
+        dragState.ghost = ghost;
+      }
+
+      if (dragState.moved && dragState.ghost) {
+        dragState.ghost.style.left = `${e.clientX}px`;
+        dragState.ghost.style.top = `${e.clientY}px`;
+
+        const beakerEl = document.getElementById('beakerZone');
+        const rect = beakerEl.getBoundingClientRect();
+        const isOver = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        beakerEl.classList.toggle('drag-over', isOver);
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!dragState) return;
+      const state = dragState;
+      dragState = null;
+
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+
+      const beakerEl = document.getElementById('beakerZone');
+      beakerEl.classList.remove('drag-over');
+
+      if (state.ghost) {
+        state.ghost.remove();
+      }
+
+      if (!state.moved) {
+        // 點擊卡片 -> 直接加入反應槽 (方便手機操作)
+        addIonToBeaker(state.ion.id);
+      } else {
+        // 拖曳放開 -> 判斷是否在反應槽內
+        const rect = beakerEl.getBoundingClientRect();
+        const isOver = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (isOver) {
+          addIonToBeaker(state.ion.id);
+        }
+      }
+    }
+
+    // =========================================================
+    // 6. 反應槽邏輯與化合物判定
+    // =========================================================
+    function addIonToBeaker(ionId) {
+      const ion = ALL_IONS_MAP[ionId];
+      if (!ion) return;
+      beaker.push({ uid: uidCounter++, ...ion });
+      playPlaceSound();
+      updateBeakerView();
+    }
+
+    function removeIonFromBeaker(uid) {
+      beaker = beaker.filter(item => item.uid !== uid);
+      playRemoveSound();
+      updateBeakerView();
+    }
+
+    function clearBeaker() {
+      beaker = [];
+      lastSuccessKey = null;
+      updateBeakerView();
+    }
+
+    function reduceBeakerRatio() {
+      const cations = beaker.filter(i => i.charge > 0);
+      const anions = beaker.filter(i => i.charge < 0);
+      const catIds = [...new Set(cations.map(i => i.id))];
+      const aniIds = [...new Set(anions.map(i => i.id))];
+      if (catIds.length !== 1 || aniIds.length !== 1) return;
+
+      const g = gcd(cations.length, anions.length);
+      if (g <= 1) return;
+
+      const newCatCount = cations.length / g;
+      const newAniCount = anions.length / g;
+      const catIon = ALL_IONS_MAP[catIds[0]];
+      const aniIon = ALL_IONS_MAP[aniIds[0]];
+
+      beaker = [];
+      for (let i = 0; i < newCatCount; i++) beaker.push({ uid: uidCounter++, ...catIon });
+      for (let i = 0; i < newAniCount; i++) beaker.push({ uid: uidCounter++, ...aniIon });
+
+      updateBeakerView();
+    }
+
+    function spawnBubbles() {
+      const zone = document.getElementById('beakerZone');
+      for (let i = 0; i < 8; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 10 + Math.random() * 14;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${15 + Math.random() * 70}%`;
+        b.style.bottom = `${10 + Math.random() * 35}%`;
+        b.style.animationDelay = `${Math.random() * 0.25}s`;
+        zone.appendChild(b);
+        setTimeout(() => b.remove(), 1700);
+      }
+    }
+
+    function updateBeakerView() {
+      const beakerIonsEl = document.getElementById('beakerIons');
+      const emptyHint = document.getElementById('beakerEmptyHint');
+      const beakerZone = document.getElementById('beakerZone');
+      const reduceBanner = document.getElementById('reduceRatioBanner');
+      const multiWarning = document.getElementById('multiIonWarning');
+      const resultCard = document.getElementById('resultCard');
+      const netChargeBox = document.getElementById('netChargeBox');
+      const statusHint = document.getElementById('statusHint');
+
+      // 渲染反應槽內的離子卡片
+      if (beaker.length === 0) {
+        emptyHint.classList.remove('hidden');
+        beakerIonsEl.innerHTML = '';
+      } else {
+        emptyHint.classList.add('hidden');
+        beakerIonsEl.innerHTML = beaker.map(item => {
+          const chargeLabel = item.charge > 0 ? `+${item.charge}` : `${item.charge}`;
+          return `
+            <button
+              onclick="removeIonFromBeaker(${item.uid})"
+              title="點擊移除"
+              class="relative rounded-xl border-2 px-3 py-2 text-center shadow-sm transition-transform hover:scale-105 active:scale-95 ${getCardThemeClass(item.charge)}"
+            >
+              <span class="absolute -top-1.5 -right-1.5 px-1 rounded-full text-[9px] font-black ${getChargeBadgeClass(item.charge)}">${chargeLabel}</span>
+              <div class="ion-symbol text-base sm:text-lg font-black text-slate-800">${item.symbolHtml}</div>
+              <div class="text-[10px] font-bold text-slate-500">${item.name}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 計算電荷
+      const cations = beaker.filter(i => i.charge > 0);
+      const anions = beaker.filter(i => i.charge < 0);
+      const totalPos = cations.reduce((s, i) => s + i.charge, 0);
+      const totalNeg = anions.reduce((s, i) => s + i.charge, 0); // 負數
+      const net = totalPos + totalNeg;
+
+      document.getElementById('totalPosDisplay').textContent = `+${totalPos}`;
+      document.getElementById('totalNegDisplay').textContent = totalNeg === 0 ? '-0' : `${totalNeg}`;
+      document.getElementById('netChargeDisplay').textContent = net > 0 ? `+${net}` : `${net}`;
+
+      const sumAbs = totalPos + Math.abs(totalNeg);
+      document.getElementById('posBar').style.width = sumAbs === 0 ? '0%' : `${(totalPos / sumAbs) * 100}%`;
+      document.getElementById('negBar').style.width = sumAbs === 0 ? '0%' : `${(Math.abs(totalNeg) / sumAbs) * 100}%`;
+
+      // 重置狀態樣式
+      beakerZone.classList.remove('balanced', 'warning');
+      reduceBanner.classList.add('hidden');
+      multiWarning.classList.add('hidden');
+      resultCard.classList.add('hidden');
+      netChargeBox.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2 transition-colors';
+
+      const catIds = [...new Set(cations.map(i => i.id))];
+      const aniIds = [...new Set(anions.map(i => i.id))];
+
+      if (beaker.length === 0) {
+        statusHint.textContent = '請放入一種陽離子與一種陰離子';
+        statusHint.className = 'mt-1.5 text-center text-xs font-bold text-slate-500';
+        lastSuccessKey = null;
+        return;
+      }
+
+      // 檢查是否超過一種陽離子或陰離子
+      if (catIds.length > 1 || aniIds.length > 1) {
+        beakerZone.classList.add('warning');
+        multiWarning.classList.remove('hidden');
+        statusHint.textContent = '離子種類過多，請移除多餘種類';
+        statusHint.className = 'mt-1.5 text-center text-xs font-bold text-rose-600';
+        lastSuccessKey = null;
+        return;
+      }
+
+      // 只有單邊離子
+      if (catIds.length === 0 || aniIds.length === 0) {
+        statusHint.textContent = catIds.length === 0 ? '還需要放入陽離子（正電）' : '還需要放入陰離子（負電）';
+        statusHint.className = 'mt-1.5 text-center text-xs font-bold text-slate-500';
+        lastSuccessKey = null;
+        return;
+      }
+
+      // 同時有一種陽離子與一種陰離子
+      if (net !== 0) {
+        statusHint.textContent = net > 0
+          ? `正電荷多出 +${net}，請再加入陰離子或減少陽離子`
+          : `負電荷多出 ${net}，請再加入陽離子或減少陰離子`;
+        statusHint.className = 'mt-1.5 text-center text-xs font-bold text-amber-600';
+        lastSuccessKey = null;
+        return;
+      }
+
+      // 電荷平衡 (net === 0)，檢查是否為最簡整數比
+      const g = gcd(cations.length, anions.length);
+      if (g > 1) {
+        beakerZone.classList.add('warning');
+        reduceBanner.classList.remove('hidden');
+        netChargeBox.className = 'bg-amber-50 border border-amber-300 rounded-xl p-2 transition-colors';
+        statusHint.textContent = '淨電荷為 0，但比例不是最簡整數比';
+        statusHint.className = 'mt-1.5 text-center text-xs font-bold text-amber-700';
+        if (lastSuccessKey !== 'RATIO_WARN') {
+          playWarningSound();
+          lastSuccessKey = 'RATIO_WARN';
+        }
+        return;
+      }
+
+      // ✅ 合成成功！
+      const catIon = ALL_IONS_MAP[catIds[0]];
+      const aniIon = ALL_IONS_MAP[aniIds[0]];
+      const info = buildCompoundInfo(catIon, aniIon);
+
+      beakerZone.classList.add('balanced');
+      netChargeBox.className = 'bg-emerald-50 border border-emerald-400 rounded-xl p-2 transition-colors';
+      statusHint.textContent = '⚡ 電荷完美平衡，化合物合成成功！';
+      statusHint.className = 'mt-1.5 text-center text-xs font-bold text-emerald-700';
+
+      document.getElementById('resultFormula').innerHTML = info.formulaHtml;
+      document.getElementById('resultName').textContent = info.nameZh;
+      document.getElementById('resultEquation').innerHTML =
+        `${info.catCount}×(+${catIon.charge}) + ${info.aniCount}×(${aniIon.charge}) = 0`;
+
+      const badgeEl = document.getElementById('resultBadge');
+      const isNew = !unlockedSet.has(info.key);
+      unlockedSet.add(info.key);
+      saveUnlocked();
+
+      if (currentMode === 'quiz' && quizTarget) {
+        if (info.key === quizTarget.key) {
+          badgeEl.textContent = '🎯 任務達成！';
+          badgeEl.className = 'inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold mb-1.5';
+          if (lastSuccessKey !== info.key) {
+            quizScore += 10 + quizStreak * 2;
+            quizStreak += 1;
+            updateQuizHud();
+            clearTimeout(quizTimeout);
+            quizTimeout = setTimeout(() => {
+              nextQuizQuestion();
+            }, 1900);
+          }
+        } else {
+          badgeEl.textContent = `已合成「${info.nameZh}」，但不是任務目標喔！`;
+          badgeEl.className = 'inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold mb-1.5';
+        }
+      } else {
+        badgeEl.textContent = isNew ? '🎉 新解鎖圖鑑！合成成功！' : '✨ 合成成功！';
+        badgeEl.className = 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold mb-1.5';
+      }
+
+      resultCard.classList.remove('hidden');
+
+      if (lastSuccessKey !== info.key) {
+        playSuccessSound();
+        spawnBubbles();
+        lastSuccessKey = info.key;
+      }
+    }
+
+    // =========================================================
+    // 7. 自由模式 / 任務挑戰模式切換
+    // =========================================================
+    function switchMode(mode) {
+      currentMode = mode;
+      const btnFree = document.getElementById('btnModeFree');
+      const btnQuiz = document.getElementById('btnModeQuiz');
+      const quizBanner = document.getElementById('quizBanner');
+
+      if (mode === 'free') {
+        btnFree.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-sky-700 shadow-sm';
+        btnQuiz.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-800';
+        quizBanner.classList.add('hidden');
+        clearTimeout(quizTimeout);
+      } else {
+        btnQuiz.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm';
+        btnFree.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-800';
+        quizBanner.classList.remove('hidden');
+        if (!quizTarget) nextQuizQuestion();
+      }
+      clearBeaker();
+    }
+
+    function updateQuizHud() {
+      document.getElementById('quizScore').textContent = quizScore;
+      document.getElementById('quizStreak').textContent = quizStreak;
+    }
+
+    function nextQuizQuestion() {
+      const idx = Math.floor(Math.random() * ALL_COMPOUNDS.length);
+      quizTarget = ALL_COMPOUNDS[idx];
+      document.getElementById('quizTargetName').textContent = quizTarget.nameZh;
+      clearBeaker();
+    }
+
+    function skipQuizQuestion() {
+      clearTimeout(quizTimeout);
+      quizStreak = 0;
+      updateQuizHud();
+      nextQuizQuestion();
+    }
+
+    // =========================================================
+    // 8. 化合物圖鑑 Modal
+    // =========================================================
+    function updateDexBadge() {
+      const total = ALL_COMPOUNDS.length;
+      const count = unlockedSet.size;
+      document.getElementById('dexCountBadge').textContent = `${count}/${total}`;
+      document.getElementById('dexProgressText').textContent = `已解鎖 ${count} / ${total} 種化合物`;
+      document.getElementById('dexProgressBar').style.width = `${(count / total) * 100}%`;
+    }
+
+    function openDexModal() {
+      updateDexBadge();
+      const grid = document.getElementById('dexGrid');
+      grid.innerHTML = ALL_COMPOUNDS.map(c => {
+        const unlocked = unlockedSet.has(c.key);
+        if (unlocked) {
+          return `
+            <button
+              onclick="open3DViewer('${c.key}')"
+              title="點擊檢視 ${c.nameZh} 3D 結構圖"
+              class="relative group rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-sky-50 hover:border-sky-400 p-2.5 text-center shadow-sm transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+            >
+              <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-sky-600 group-hover:bg-indigo-600 text-white text-[9px] font-black shadow-sm transition-colors">3D</span>
+              <div class="chem-formula text-lg font-black text-slate-800 group-hover:text-sky-700 transition-colors">${c.formulaHtml}</div>
+              <div class="text-xs font-bold text-emerald-700 group-hover:text-sky-700 mt-0.5 transition-colors">${c.nameZh}</div>
+            </button>
+          `;
+        }
+        return `
+          <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-2.5 text-center opacity-60">
+            <div class="text-lg font-black text-slate-400">???</div>
+            <div class="text-xs font-bold text-slate-400 mt-0.5">未解鎖</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('dexModal').classList.remove('hidden');
+    }
+
+    function closeDexModal() {
+      document.getElementById('dexModal').classList.add('hidden');
+    }
+
+    function resetDex() {
+      unlockedSet.clear();
+      saveUnlocked();
+      openDexModal();
+    }
+
+    // 點擊背景關閉 Modal
+    document.getElementById('dexModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dexModal') closeDexModal();
+    });
+
+    // =========================================================
+    // 9. 互動式 3D 結構圖檢視器 (Three.js + OrbitControls)
+    // =========================================================
+    const ION_VISUAL = {
+      // 陽離子顏色與相對半徑
+      'H+':   { color: 0xf8fafc, radius: 0.30 },
+      'Li+':  { color: 0xec4899, radius: 0.42 },
+      'Na+':  { color: 0x8b5cf6, radius: 0.56 },
+      'K+':   { color: 0x7c3aed, radius: 0.72 },
+      'NH4+': { color: 0x3b82f6, radius: 0.68 },
+      'Be2+': { color: 0x10b981, radius: 0.38 },
+      'Mg2+': { color: 0x22c55e, radius: 0.48 },
+      'Ca2+': { color: 0x14b8a6, radius: 0.58 },
+      'Sr2+': { color: 0x0d9488, radius: 0.66 },
+      'Cu2+': { color: 0xd97706, radius: 0.50 },
+      'Fe3+': { color: 0xb45309, radius: 0.48 },
+      'Al3+': { color: 0x94a3b8, radius: 0.42 },
+      // 陰離子顏色與相對半徑
+      'F-':    { color: 0x84cc16, radius: 0.58 },
+      'Cl-':   { color: 0x16a34a, radius: 0.74 },
+      'Br-':   { color: 0x991b1b, radius: 0.82 },
+      'I-':    { color: 0x6b21a8, radius: 0.90 },
+      'NO3-':  { color: 0x0284c7, radius: 0.78 },
+      'OH-':   { color: 0xef4444, radius: 0.62 },
+      'HCO3-': { color: 0x64748b, radius: 0.80 },
+      'SO42-': { color: 0xeab308, radius: 0.88 },
+      'CO32-': { color: 0x475569, radius: 0.78 },
+      'O2-':   { color: 0xef4444, radius: 0.64 },
+    };
+
+    const ATOM_VISUAL = {
+      N: { color: 0x2563eb, radius: 0.30, label: '氮 (N)' },
+      O: { color: 0xef4444, radius: 0.28, label: '氧 (O)' },
+      H: { color: 0xf8fafc, radius: 0.18, label: '氫 (H)' },
+      S: { color: 0xfacc15, radius: 0.36, label: '硫 (S)' },
+      C: { color: 0x334155, radius: 0.30, label: '碳 (C)' },
+    };
+
+    let threeState = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      controls: null,
+      modelGroup: null,
+      animFrameId: null,
+      compound: null,
+      mode: 'unit', // 'unit' | 'lattice'
+      autoRotate: true,
+      showLabels: true,
+      labels: [], // { pos: THREE.Vector3, html: string, el: HTMLElement }
+      defaultCamPos: new THREE.Vector3(0, 3.2, 7.5),
+      resizeHandler: null,
+    };
+
+    function openCurrentResult3D() {
+      if (lastSuccessKey && COMPOUND_MAP[lastSuccessKey]) {
+        open3DViewer(lastSuccessKey);
+      }
+    }
+
+    function open3DViewer(compoundKey) {
+      const compound = COMPOUND_MAP[compoundKey];
+      if (!compound) return;
+
+      if (typeof THREE === 'undefined') {
+        alert('Three.js 載入失敗，請確認網路連線後再試。');
+        return;
+      }
+
+      threeState.compound = compound;
+      threeState.mode = 'unit';
+      threeState.autoRotate = true;
+      threeState.showLabels = true;
+
+      // 更新標題資訊
+      document.getElementById('viewer3DName').textContent = compound.nameZh;
+      document.getElementById('viewer3DFormula').innerHTML = compound.formulaHtml;
+      document.getElementById('viewer3DRatio').textContent = `離子比 ${compound.catCount} : ${compound.aniCount}`;
+
+      // 顯示 Modal
+      const modal = document.getElementById('viewer3DModal');
+      modal.classList.remove('hidden');
+
+      updateViewerButtonsUI();
+      initThreeScene();
+      buildViewerModel();
+      startThreeLoop();
+    }
+
+    function close3DViewer() {
+      document.getElementById('viewer3DModal').classList.add('hidden');
+      disposeThreeScene();
+    }
+
+    document.getElementById('viewer3DModal').addEventListener('click', (e) => {
+      if (e.target.id === 'viewer3DModal') close3DViewer();
+    });
+
+    function setViewer3DMode(mode) {
+      if (threeState.mode === mode) return;
+      threeState.mode = mode;
+      updateViewerButtonsUI();
+      buildViewerModel();
+    }
+
+    function toggle3DAutoRotate() {
+      threeState.autoRotate = !threeState.autoRotate;
+      if (threeState.controls) {
+        threeState.controls.autoRotate = threeState.autoRotate;
+      }
+      updateViewerButtonsUI();
+    }
+
+    function toggle3DLabels() {
+      threeState.showLabels = !threeState.showLabels;
+      const overlay = document.getElementById('labels3DOverlay');
+      if (overlay) {
+        overlay.classList.toggle('hidden', !threeState.showLabels);
+      }
+      updateViewerButtonsUI();
+    }
+
+    function reset3DCamera() {
+      if (!threeState.camera || !threeState.controls) return;
+      threeState.camera.position.copy(threeState.defaultCamPos);
+      threeState.controls.target.set(0, 0, 0);
+      threeState.controls.update();
+    }
+
+    function updateViewerButtonsUI() {
+      const btnUnit = document.getElementById('btnViewUnit');
+      const btnLat = document.getElementById('btnViewLattice');
+      const btnRot = document.getElementById('btnAutoRotate');
+      const btnLbl = document.getElementById('btnToggleLabels');
+
+      if (threeState.mode === 'unit') {
+        btnUnit.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white text-sky-700 shadow-sm';
+        btnLat.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        btnLat.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white text-indigo-700 shadow-sm';
+        btnUnit.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      }
+
+      btnRot.innerHTML = threeState.autoRotate ? '<span>🔄</span> 自動旋轉：開' : '<span>⏸️</span> 自動旋轉：關';
+      btnRot.className = threeState.autoRotate
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm transition-colors'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold shadow-sm transition-colors';
+
+      btnLbl.innerHTML = threeState.showLabels ? '<span>🏷️</span> 標籤顯示：開' : '<span>🏷️</span> 標籤顯示：關';
+      btnLbl.className = threeState.showLabels
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm transition-colors'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold shadow-sm transition-colors';
+    }
+
+    function initThreeScene() {
+      disposeThreeScene();
+
+      const container = document.getElementById('threeContainer');
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 400;
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.copy(threeState.defaultCamPos);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // 燈光配置
+      const isDark = currentTheme === 'dark';
+      const ambient = new THREE.AmbientLight(0xffffff, isDark ? 0.65 : 0.85);
+      scene.add(ambient);
+
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.95);
+      dir1.position.set(8, 12, 10);
+      scene.add(dir1);
+
+      const dir2 = new THREE.DirectionalLight(isDark ? 0x93c5fd : 0xffffff, isDark ? 0.45 : 0.55);
+      dir2.position.set(-10, -6, -8);
+      scene.add(dir2);
+
+      threeState.ambientLight = ambient;
+      threeState.dirLight2 = dir2;
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.autoRotate = threeState.autoRotate;
+      controls.autoRotateSpeed = 1.6;
+      controls.minDistance = 3.0;
+      controls.maxDistance = 20.0;
+
+      const modelGroup = new THREE.Group();
+      scene.add(modelGroup);
+
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.renderer = renderer;
+      threeState.controls = controls;
+      threeState.modelGroup = modelGroup;
+
+      threeState.resizeHandler = () => {
+        if (!threeState.renderer || !threeState.camera) return;
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 400;
+        threeState.camera.aspect = w / h;
+        threeState.camera.updateProjectionMatrix();
+        threeState.renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', threeState.resizeHandler);
+    }
+
+    function clearModelGroup() {
+      if (threeState.modelGroup) {
+        threeState.modelGroup.traverse(obj => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+            else obj.material.dispose();
+          }
+        });
+        while (threeState.modelGroup.children.length > 0) {
+          threeState.modelGroup.remove(threeState.modelGroup.children[0]);
+        }
+      }
+      threeState.labels = [];
+      const overlay = document.getElementById('labels3DOverlay');
+      if (overlay) overlay.innerHTML = '';
+    }
+
+    function disposeThreeScene() {
+      if (threeState.animFrameId) {
+        cancelAnimationFrame(threeState.animFrameId);
+        threeState.animFrameId = null;
+      }
+      if (threeState.resizeHandler) {
+        window.removeEventListener('resize', threeState.resizeHandler);
+        threeState.resizeHandler = null;
+      }
+      clearModelGroup();
+      if (threeState.controls) {
+        threeState.controls.dispose();
+        threeState.controls = null;
+      }
+      if (threeState.renderer) {
+        threeState.renderer.dispose();
+        threeState.renderer = null;
+      }
+      threeState.scene = null;
+      threeState.camera = null;
+      threeState.modelGroup = null;
+    }
+
+    function createSphereMesh(color, radius, metallic = 0.25) {
+      const geo = new THREE.SphereGeometry(radius, 32, 24);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.25,
+        metalness: metallic,
+      });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function createBondCylinder(p1, p2, radius = 0.06, color = 0xe2e8f0) {
+      const v1 = new THREE.Vector3(p1.x, p1.y, p1.z);
+      const v2 = new THREE.Vector3(p2.x, p2.y, p2.z);
+      const dir = new THREE.Vector3().subVectors(v2, v1);
+      const len = dir.length();
+      const geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.2 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return mesh;
+    }
+
+    function createDashedLine(p1, p2, color = 0x94a3b8, opacity = 0.45) {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(p1.x, p1.y, p1.z),
+        new THREE.Vector3(p2.x, p2.y, p2.z),
+      ]);
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+      return new THREE.Line(geo, mat);
+    }
+
+    // 建立單個離子 (含多原子離子真實 3D 幾何構型)
+    function createIonGroup(ion, scale = 1.0, simplifyForLattice = false) {
+      const group = new THREE.Group();
+
+      if (!ion.polyatomic || simplifyForLattice) {
+        const vis = ION_VISUAL[ion.id] || { color: 0x38bdf8, radius: 0.55 };
+        const sphere = createSphereMesh(vis.color, vis.radius * scale, ion.charge > 0 ? 0.35 : 0.12);
+        group.add(sphere);
+        return group;
+      }
+
+      const bondLen = 0.72 * scale;
+      const addAtom = (atomKey, x, y, z) => {
+        const a = ATOM_VISUAL[atomKey];
+        const m = createSphereMesh(a.color, a.radius * scale, 0.15);
+        m.position.set(x, y, z);
+        group.add(m);
+        return m.position;
+      };
+
+      if (ion.id === 'NH4+') {
+        // 正四面體
+        const c = addAtom('N', 0, 0, 0);
+        const dirs = [
+          [1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]
+        ].map(d => new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(bondLen));
+        dirs.forEach(p => {
+          addAtom('H', p.x, p.y, p.z);
+          group.add(createBondCylinder(c, p, 0.055 * scale));
+        });
+      } else if (ion.id === 'SO42-') {
+        // 正四面體
+        const c = addAtom('S', 0, 0, 0);
+        const dirs = [
+          [1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]
+        ].map(d => new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(bondLen * 1.12));
+        dirs.forEach(p => {
+          addAtom('O', p.x, p.y, p.z);
+          group.add(createBondCylinder(c, p, 0.065 * scale));
+        });
+      } else if (ion.id === 'NO3-' || ion.id === 'CO32-') {
+        // 平面三角形
+        const centerAtom = ion.id === 'NO3-' ? 'N' : 'C';
+        const c = addAtom(centerAtom, 0, 0, 0);
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI * 2) / 3;
+          const p = new THREE.Vector3(Math.cos(ang) * bondLen, Math.sin(ang) * bondLen, 0);
+          addAtom('O', p.x, p.y, p.z);
+          group.add(createBondCylinder(c, p, 0.06 * scale));
+        }
+      } else if (ion.id === 'OH-') {
+        // 直線形
+        const oPos = addAtom('O', -bondLen * 0.3, 0, 0);
+        const hPos = addAtom('H', bondLen * 0.55, 0, 0);
+        group.add(createBondCylinder(oPos, hPos, 0.055 * scale));
+      } else if (ion.id === 'HCO3-') {
+        // 平面三角 C + 3 O，其中一個 O 接 H
+        const c = addAtom('C', 0, 0, 0);
+        let firstO = null;
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI * 2) / 3;
+          const p = new THREE.Vector3(Math.cos(ang) * bondLen, Math.sin(ang) * bondLen, 0);
+          const oPos = addAtom('O', p.x, p.y, p.z);
+          if (i === 0) firstO = oPos;
+          group.add(createBondCylinder(c, p, 0.06 * scale));
+        }
+        if (firstO) {
+          const hPos = addAtom('H', firstO.x + bondLen * 0.45, firstO.y + bondLen * 0.55, 0);
+          group.add(createBondCylinder(firstO, hPos, 0.05 * scale));
+        }
+      }
+
+      return group;
+    }
+
+    function register3DLabel(position, html) {
+      const overlay = document.getElementById('labels3DOverlay');
+      if (!overlay) return;
+      const el = document.createElement('div');
+      el.className = 'label-3d';
+      el.innerHTML = html;
+      overlay.appendChild(el);
+      threeState.labels.push({ pos: position.clone(), html, el });
+    }
+
+    function updateLegend(compound) {
+      const legendEl = document.getElementById('viewer3DLegend');
+      if (!legendEl) return;
+
+      const catVis = ION_VISUAL[compound.cation.id] || { color: 0x8b5cf6 };
+      const aniVis = ION_VISUAL[compound.anion.id] || { color: 0x16a34a };
+      const toHex = n => '#' + n.toString(16).padStart(6, '0');
+
+      const items = [
+        `<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full shadow-inner border border-slate-300" style="background:${toHex(catVis.color)}"></span>${compound.cation.name} (<span class="ion-symbol">${compound.cation.symbolHtml}</span>)</span>`,
+        `<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full shadow-inner border border-slate-300" style="background:${toHex(aniVis.color)}"></span>${compound.anion.name} (<span class="ion-symbol">${compound.anion.symbolHtml}</span>)</span>`,
+      ];
+
+      // 若是單元模型且含多原子離子，補充內部原子顏色
+      if (threeState.mode === 'unit') {
+        const polyAtoms = new Set();
+        [compound.cation.id, compound.anion.id].forEach(id => {
+          if (id === 'NH4+') { polyAtoms.add('N'); polyAtoms.add('H'); }
+          if (id === 'NO3-') { polyAtoms.add('N'); polyAtoms.add('O'); }
+          if (id === 'OH-')  { polyAtoms.add('O'); polyAtoms.add('H'); }
+          if (id === 'HCO3-'){ polyAtoms.add('C'); polyAtoms.add('O'); polyAtoms.add('H'); }
+          if (id === 'SO42-'){ polyAtoms.add('S'); polyAtoms.add('O'); }
+          if (id === 'CO32-'){ polyAtoms.add('C'); polyAtoms.add('O'); }
+        });
+        polyAtoms.forEach(aKey => {
+          const a = ATOM_VISUAL[aKey];
+          items.push(
+            `<span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full border border-slate-300" style="background:${toHex(a.color)}"></span>${a.label}</span>`
+          );
+        });
+      }
+
+      legendEl.innerHTML = items.join('');
+    }
+
+    function buildViewerModel() {
+      if (!threeState.compound || !threeState.modelGroup) return;
+      clearModelGroup();
+
+      const c = threeState.compound;
+      const structureLabelEl = document.getElementById('viewer3DStructureType');
+
+      if (threeState.mode === 'unit') {
+        structureLabelEl.textContent = '離子鍵結單元模型';
+        buildFormulaUnitModel(c);
+        threeState.defaultCamPos.set(0, 2.4, 6.8);
+      } else {
+        if (c.catCount === 1 && c.aniCount === 1) {
+          structureLabelEl.textContent = '晶體結構示意（岩鹽 NaCl 型 3×3×3）';
+        } else if ((c.catCount === 1 && c.aniCount === 2) || (c.catCount === 2 && c.aniCount === 1)) {
+          structureLabelEl.textContent = '晶體結構示意（螢石 CaF₂ 層狀排列）';
+        } else {
+          structureLabelEl.textContent = `晶體結構示意（${c.catCount}:${c.aniCount} 層狀離子堆積）`;
+        }
+        buildCrystalLatticeModel(c);
+        threeState.defaultCamPos.set(5.5, 4.8, 7.2);
+      }
+
+      reset3DCamera();
+      updateLegend(c);
+    }
+
+    // 1. 離子單元模型 (精確最簡整數比 + 多原子離子 3D 幾何構型)
+    function buildFormulaUnitModel(c) {
+      const catPositions = [];
+      const aniPositions = [];
+      const catN = c.catCount;
+      const aniN = c.aniCount;
+
+      // 特殊分子幾何構型：水 (H2O 彎曲形 104.5°)
+      if (c.cation.id === 'H+' && (c.anion.id === 'OH-' || c.anion.id === 'O2-')) {
+        const oPos = new THREE.Vector3(0, 0.25, 0);
+        const halfAngle = (104.5 / 2) * (Math.PI / 180);
+        const bondR = 1.25;
+        const h1 = new THREE.Vector3(-Math.sin(halfAngle) * bondR, oPos.y - Math.cos(halfAngle) * bondR, 0);
+        const h2 = new THREE.Vector3( Math.sin(halfAngle) * bondR, oPos.y - Math.cos(halfAngle) * bondR, 0);
+
+        const oMesh = createSphereMesh(ATOM_VISUAL.O.color, 0.56, 0.15);
+        oMesh.position.copy(oPos);
+        threeState.modelGroup.add(oMesh);
+        register3DLabel(oPos.clone().add(new THREE.Vector3(0, 0.78, 0)), 'O');
+
+        [h1, h2].forEach(hp => {
+          const hMesh = createSphereMesh(ATOM_VISUAL.H.color, 0.30, 0.15);
+          hMesh.position.copy(hp);
+          threeState.modelGroup.add(hMesh);
+          threeState.modelGroup.add(createBondCylinder(oPos, hp, 0.08, 0xe2e8f0));
+          register3DLabel(hp.clone().add(new THREE.Vector3(0, -0.52, 0)), 'H');
+        });
+        return;
+      }
+
+      if (catN === 1 && aniN === 1) {
+        catPositions.push(new THREE.Vector3(-1.35, 0, 0));
+        aniPositions.push(new THREE.Vector3(1.35, 0, 0));
+      } else if (catN === 1 && aniN === 2) {
+        catPositions.push(new THREE.Vector3(0, 0, 0));
+        aniPositions.push(new THREE.Vector3(-2.1, 0, 0), new THREE.Vector3(2.1, 0, 0));
+      } else if (catN === 2 && aniN === 1) {
+        aniPositions.push(new THREE.Vector3(0, 0, 0));
+        catPositions.push(new THREE.Vector3(-2.1, 0, 0), new THREE.Vector3(2.1, 0, 0));
+      } else if (catN === 1 && aniN === 3) {
+        catPositions.push(new THREE.Vector3(0, 0, 0));
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI * 2) / 3 + Math.PI / 6;
+          aniPositions.push(new THREE.Vector3(Math.cos(ang) * 2.25, Math.sin(ang) * 2.25, 0));
+        }
+      } else if (catN === 2 && aniN === 3) {
+        // 雙三角錐對稱排列
+        catPositions.push(new THREE.Vector3(-1.25, 0, 0), new THREE.Vector3(1.25, 0, 0));
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI * 2) / 3;
+          aniPositions.push(new THREE.Vector3(0, Math.cos(ang) * 2.15, Math.sin(ang) * 2.15));
+        }
+      }
+
+      catPositions.forEach(pos => {
+        const g = createIonGroup(c.cation, 1.0, false);
+        g.position.copy(pos);
+        threeState.modelGroup.add(g);
+        register3DLabel(pos.clone().add(new THREE.Vector3(0, 0.95, 0)), c.cation.symbolHtml);
+      });
+
+      aniPositions.forEach(pos => {
+        const g = createIonGroup(c.anion, 1.0, false);
+        g.position.copy(pos);
+        threeState.modelGroup.add(g);
+        register3DLabel(pos.clone().add(new THREE.Vector3(0, 0.95, 0)), c.anion.symbolHtml);
+      });
+
+      // 陽離子與陰離子之間的離子鍵吸引力虛線示意
+      const bondLineColor = currentTheme === 'dark' ? 0x38bdf8 : 0x0284c7;
+      catPositions.forEach(cp => {
+        aniPositions.forEach(ap => {
+          threeState.modelGroup.add(createDashedLine(cp, ap, bondLineColor, 0.55));
+        });
+      });
+    }
+
+    // 2. 晶體結構示意 (3D 離子晶格堆積)
+    function buildCrystalLatticeModel(c) {
+      const catN = c.catCount;
+      const aniN = c.aniCount;
+      const spacing = 1.65;
+      const catNodes = [];
+      const aniNodes = [];
+
+      if (catN === 1 && aniN === 1) {
+        // NaCl 型 3×3×3 交替立方晶格
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const pos = new THREE.Vector3(x * spacing, y * spacing, z * spacing);
+              const isCat = ((x + y + z) & 1) === 0;
+              const g = createIonGroup(isCat ? c.cation : c.anion, 0.65, true);
+              g.position.copy(pos);
+              threeState.modelGroup.add(g);
+              if (isCat) catNodes.push(pos);
+              else aniNodes.push(pos);
+            }
+          }
+        }
+        // 連接最近鄰離子鍵線
+        catNodes.forEach(p1 => {
+          aniNodes.forEach(p2 => {
+            if (p1.distanceTo(p2) <= spacing * 1.05) {
+              threeState.modelGroup.add(createDashedLine(p1, p2, 0xcbd5e1, 0.35));
+            }
+          });
+        });
+      } else {
+        // 層狀堆積 (適合 1:2, 2:1, 1:3, 2:3)
+        const majorIon = catN >= aniN ? c.cation : c.anion;
+        const minorIon = catN >= aniN ? c.anion : c.cation;
+        const majorNodes = [];
+        const minorNodes = [];
+
+        // 中間層 (少數離子 2×2)
+        for (let x = -0.5; x <= 0.5; x += 1) {
+          for (let z = -0.5; z <= 0.5; z += 1) {
+            const p = new THREE.Vector3(x * spacing * 1.25, 0, z * spacing * 1.25);
+            const g = createIonGroup(minorIon, 0.72, true);
+            g.position.copy(p);
+            threeState.modelGroup.add(g);
+            minorNodes.push(p);
+          }
+        }
+
+        // 上下兩層 (多數離子 2×2 或 3×2)
+        const cols = (Math.max(catN, aniN) === 3) ? [-1, 0, 1] : [-0.5, 0.5];
+        [-1, 1].forEach(yDir => {
+          cols.forEach(x => {
+            [-0.5, 0.5].forEach(z => {
+              const p = new THREE.Vector3(x * spacing * 1.25, yDir * spacing * 0.95, z * spacing * 1.25);
+              const g = createIonGroup(majorIon, 0.65, true);
+              g.position.copy(p);
+              threeState.modelGroup.add(g);
+              majorNodes.push(p);
+            });
+          });
+        });
+
+        minorNodes.forEach(p1 => {
+          majorNodes.forEach(p2 => {
+            if (p1.distanceTo(p2) <= spacing * 1.8) {
+              threeState.modelGroup.add(createDashedLine(p1, p2, 0xcbd5e1, 0.35));
+            }
+          });
+        });
+
+        if (catN >= aniN) {
+          catNodes.push(...majorNodes);
+          aniNodes.push(...minorNodes);
+        } else {
+          catNodes.push(...minorNodes);
+          aniNodes.push(...majorNodes);
+        }
+      }
+
+      // 在晶體模型中標示一組代表性的陽/陰離子標籤，避免畫面過亂
+      if (catNodes.length > 0) {
+        register3DLabel(catNodes[0].clone().add(new THREE.Vector3(0, 0.65, 0)), c.cation.symbolHtml);
+      }
+      if (aniNodes.length > 0) {
+        register3DLabel(aniNodes[0].clone().add(new THREE.Vector3(0, 0.65, 0)), c.anion.symbolHtml);
+      }
+    }
+
+    function updateProjectedLabels() {
+      if (!threeState.showLabels || !threeState.camera || !threeState.renderer) return;
+      const w = threeState.renderer.domElement.clientWidth;
+      const h = threeState.renderer.domElement.clientHeight;
+      const tempV = new THREE.Vector3();
+
+      threeState.labels.forEach(lbl => {
+        tempV.copy(lbl.pos);
+        tempV.project(threeState.camera);
+        const visible = tempV.z >= -1 && tempV.z <= 1;
+        lbl.el.style.display = visible ? 'block' : 'none';
+        if (visible) {
+          const x = (tempV.x * 0.5 + 0.5) * w;
+          const y = (-tempV.y * 0.5 + 0.5) * h;
+          lbl.el.style.left = `${x}px`;
+          lbl.el.style.top = `${y}px`;
+        }
+      });
+    }
+
+    function startThreeLoop() {
+      const animate = () => {
+        threeState.animFrameId = requestAnimationFrame(animate);
+        if (threeState.controls) threeState.controls.update();
+        if (threeState.renderer && threeState.scene && threeState.camera) {
+          threeState.renderer.render(threeState.scene, threeState.camera);
+          updateProjectedLabels();
+        }
+      };
+      animate();
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(getPreferredTheme(), false);
+      renderPalette();
+      updateDexBadge();
+      updateBeakerView();
+    });
+  </script>
+</body>
+</html>
